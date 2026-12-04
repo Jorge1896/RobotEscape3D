@@ -36,6 +36,8 @@ public class RaycastWeapon : MonoBehaviour
             destino = impacto.point;
             EnemyController enemigo = impacto.collider.GetComponentInParent<EnemyController>();
             if (enemigo != null) enemigo.RecibirDanio(danio);
+            BossController jefe = impacto.collider.GetComponentInParent<BossController>();
+            if (jefe != null) jefe.RecibirDanio(danio);
         }
         proximoDisparo = Time.time + Mathf.Max(recarga, .25f);
         GameManager.instancia?.Sonido(720f, .10f);
