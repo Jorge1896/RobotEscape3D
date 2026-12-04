@@ -18,7 +18,7 @@ public class ExitPortal : MonoBehaviour
     private void Update()
     {
         if (juego == null || juego.jugador == null) return;
-        bool activo = juego.jugador.nucleos >= juego.meta;
+        bool activo = juego.jugador.nucleos >= juego.meta && juego.JefeDerrotado;
         if (!inicializado || estadoAnterior != activo)
         {
             Color color = activo ? new Color(.15f,1f,.25f) : new Color(1f,.08f,.025f);
