@@ -11,6 +11,9 @@ public class GameManager : MonoBehaviour
     public Transform salida;
     public float tiempo = 120f;
     public int meta = 5;
+    public BossController jefe;
+    public bool JefeDerrotado { get; private set; }
+    private bool jefeInvocado;
     public bool terminado { get; private set; }
     private Text hud, mensaje, textoMenu, textoVida, textoNucleos, textoTiempo, tituloMenu;
     private GameObject panelHud;
@@ -24,6 +27,9 @@ public class GameManager : MonoBehaviour
     private bool pausa;
     public bool EnJuego => !esperandoInicio && !pausa && !terminado;
     private Image barraVida;
+    private GameObject panelVidaJefe;
+    private Image barraVidaJefe;
+    private Text textoVidaJefe;
     private Renderer indicadorSalida;
     private MaterialPropertyBlock propiedadesSalida;
     private AudioSource audioSource;
@@ -116,18 +122,19 @@ public class GameManager : MonoBehaviour
         if (jugador.nucleos > nucleosAnteriores) audioSource.PlayOneShot(recogida,.55f);
         vidaAnterior = jugador.vida;
         nucleosAnteriores = jugador.nucleos;
+        if (jugador.nucleos >= meta && !jefeInvocado) InvocarJefe();
         Actualizar();
         if (jugador.vida <= 0) Finalizar(false,"El robot ha perdido toda su energia.");
         else if (tiempo <= 0) Finalizar(false,"Se agoto el tiempo.");
-        else if (jugador.nucleos >= meta && Vector3.Distance(jugador.transform.position,salida.position)<1.65f)
-            Finalizar(true,"Has recuperado todos los nucleos y escapado.");
+        else if (JefeDerrotado && Vector3.Distance(jugador.transform.position,salida.position)<1.65f)
+            Finalizar(true,"Has derrotado al guardian del reactor y escapado.");
     }
 
     private void Actualizar()
     {
         if (indicadorSalida != null)
         {
-            Color color = jugador.nucleos >= meta ? new Color(.08f,1f,.35f) : new Color(.65f,.12f,.08f);
+            Color color = JefeDerrotado ? new Color(.08f,1f,.35f) : new Color(.65f,.12f,.08f);
             indicadorSalida.GetPropertyBlock(propiedadesSalida);
             propiedadesSalida.SetColor("_BaseColor", color);
             indicadorSalida.SetPropertyBlock(propiedadesSalida);
@@ -140,7 +147,31 @@ public class GameManager : MonoBehaviour
         textoTiempo.color = tiempo <= 20 ? new Color(1f,.3f,.2f) : Color.white;
         RobotController robot = jugador.GetComponent<RobotController>();
         string dash = robot != null && robot.DashDisponible ? "DASH LISTO" : "DASH RECARGANDO";
-        hud.text = (jugador.nucleos >= meta ? "SALIDA ACTIVADA" : "RECUPERA LOS CINCO NÚCLEOS") + "  /  " + dash;
+        string objetivo = jugador.nucleos < meta ? "RECUPERA LOS CINCO NÚCLEOS" : (JefeDerrotado ? "JEFE DERROTADO - ESCAPA" : "DERROTA AL GUARDIÁN DEL REACTOR");
+        hud.text = objetivo + "  /  " + dash;
+        bool mostrarJefe = jefe != null && !JefeDerrotado;
+        if (panelVidaJefe != null) panelVidaJefe.SetActive(mostrarJefe);
+        if (mostrarJefe)
+        {
+            barraVidaJefe.fillAmount = jefe.VidaNormalizada;
+            textoVidaJefe.text = "GUARDIÁN DEL REACTOR  " + jefe.vida + "/" + jefe.vidaMaxima;
+        }
+    }
+
+    private void InvocarJefe()
+    {
+        jefeInvocado = true;
+        Vector3 posicion = salida.position + new Vector3(-3f, 0f, -3.5f);
+        jefe = BossController.Crear(this, jugador.transform, posicion);
+        if (hud != null) hud.text = "ALERTA: GUARDIÁN DEL REACTOR DETECTADO";
+        Debug.Log("El Guardian del Reactor ha aparecido.");
+    }
+
+    public void RegistrarDerrotaJefe()
+    {
+        JefeDerrotado = true;
+        if (hud != null) hud.text = "JEFE DERROTADO - EL PORTAL ESTÁ ACTIVO";
+        Debug.Log("Guardian del Reactor derrotado. Portal desbloqueado.");
     }
 
     private void Finalizar(bool gano,string motivo)
@@ -188,6 +219,20 @@ public class GameManager : MonoBehaviour
         RectTransform energia=Panel(raiz,"Energia",new Vector2(0,1),new Vector2(.30f,1),new Vector2(16,-78),new Vector2(-8,-16));
         RectTransform nucleos=Panel(raiz,"Nucleos",new Vector2(.30f,1),new Vector2(.70f,1),new Vector2(8,-78),new Vector2(-8,-16));
         RectTransform reloj=Panel(raiz,"Tiempo",new Vector2(.70f,1),new Vector2(1,1),new Vector2(8,-78),new Vector2(-16,-16));
+        RectTransform panelJefe=Panel(raiz,"Barra de vida del jefe",new Vector2(.34f,.84f),new Vector2(.66f,.94f),Vector2.zero,Vector2.zero);
+        panelVidaJefe=panelJefe.gameObject;
+        panelJefe.GetComponent<Image>().color=new Color(.08f,.025f,.02f,.94f);
+        textoVidaJefe=Texto(panelJefe,"Nombre y vida del jefe",17);
+        textoVidaJefe.rectTransform.anchorMin=new Vector2(0, .45f);
+        textoVidaJefe.rectTransform.anchorMax=Vector2.one;
+        RectTransform fondoJefe=Panel(panelJefe,"Fondo de vida jefe",new Vector2(.04f,.12f),new Vector2(.96f,.42f),Vector2.zero,Vector2.zero);
+        fondoJefe.GetComponent<Image>().color=new Color(.20f,.04f,.025f,1f);
+        RectTransform rellenoJefe=Panel(fondoJefe,"Vida jefe",Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
+        barraVidaJefe=rellenoJefe.GetComponent<Image>();
+        barraVidaJefe.sprite=CrearSpriteBarra();
+        barraVidaJefe.type=Image.Type.Filled;
+        barraVidaJefe.fillMethod=Image.FillMethod.Horizontal;
+        panelVidaJefe.SetActive(false);
         textoVida=Texto(energia,"Vida",23);
         textoVida.rectTransform.offsetMin=new Vector2(8,15);
         textoNucleos=Texto(nucleos,"Cantidad",24);
