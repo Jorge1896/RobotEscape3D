@@ -99,6 +99,7 @@ public class BossController : MonoBehaviour
         haciaJugador.y = 0f;
         if (haciaJugador.sqrMagnitude <= alcanceDisparo * alcanceDisparo && Time.time >= proximoDisparo)
         {
+            Debug.Log("GUARDIÁN: ejecutando ataque en abanico. Distancia al jugador: " + haciaJugador.magnitude.ToString("F1"));
             DispararAbanico(haciaJugador);
             proximoDisparo = Time.time + intervaloDisparo;
         }
@@ -110,7 +111,8 @@ public class BossController : MonoBehaviour
 
         direccionBase.Normalize();
         transform.rotation = Quaternion.LookRotation(direccionBase);
-        Vector3 origen = transform.position + Vector3.up * 1.55f + direccionBase * 1.05f;
+        // Aparece claramente por delante del cuerpo para evitar que la cápsula del jefe bloquee los disparos.
+        Vector3 origen = transform.position + Vector3.up * 1.7f + direccionBase * 2.2f;
         int cantidad = Mathf.Max(1, cantidadProyectiles);
         float anguloInicial = -anguloAbanico * .5f;
         float paso = cantidad > 1 ? anguloAbanico / (cantidad - 1) : 0f;
