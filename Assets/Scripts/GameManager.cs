@@ -307,7 +307,7 @@ public class GameManager : MonoBehaviour
         RectTransform info=Panel(imagen.transform,"Panel de misión",new Vector2(.43f,.065f),new Vector2(.96f,.37f),Vector2.zero,Vector2.zero);
         info.GetComponent<Image>().color=new Color(.035f,.018f,.012f,.90f);
         instruccionesPortada=TextoZona(info,"Objetivo y controles",new Vector2(.02f,.37f),new Vector2(.98f,.98f),22,new Color(1f,.92f,.8f));
-        instruccionesPortada.text="RECUPERA 5 NÚCLEOS  /  ESCAPA EN 120 SEGUNDOS\nWASD · Movimiento    MOUSE · Disparo    ESPACIO · Dash    ESC · Pausa";
+        instruccionesPortada.text="RECUPERA 5 NÚCLEOS  /  ESCAPA EN 120 SEGUNDOS\nWASD · Movimiento    CLICK IZQ. · Laser    CLICK DER. · Granada    ESPACIO · Dash    ESC · Pausa";
         RectTransform iniciar=Panel(info,"Iniciar",new Vector2(.12f,.06f),new Vector2(.88f,.33f),Vector2.zero,Vector2.zero);
         iniciar.GetComponent<Image>().color=new Color(.65f,.13f,.025f,1f);
         Text tecla=Texto(iniciar,"Enter",30);
