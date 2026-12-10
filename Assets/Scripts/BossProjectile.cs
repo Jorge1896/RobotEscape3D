@@ -4,7 +4,7 @@ using UnityEngine;
 public class BossProjectile : MonoBehaviour
 {
     private int danio;
-    private float tiempoVida = 5f;
+    private float tiempoVida = 8f;
     private bool impacto;
 
     public static void Crear(Vector3 posicion, Vector3 direccion, float velocidad, int danio, GameObject propietario)
