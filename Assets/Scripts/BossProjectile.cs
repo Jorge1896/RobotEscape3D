@@ -39,11 +39,25 @@ public class BossProjectile : MonoBehaviour
         comportamiento.danio = danio;
 
         Collider colProyectil = proyectil.GetComponent<Collider>();
+
+        // Evita que los cinco proyectiles del abanico choquen entre sí al nacer juntos.
+        BossProjectile[] proyectilesExistentes = FindObjectsByType<BossProjectile>(FindObjectsSortMode.None);
+        foreach (BossProjectile otro in proyectilesExistentes)
+        {
+            if (otro == comportamiento) continue;
+            Collider otroCollider = otro.GetComponent<Collider>();
+            if (otroCollider != null)
+                Physics.IgnoreCollision(colProyectil, otroCollider);
+        }
+
+        // El proyectil tampoco debe chocar con el propio jefe.
         Collider[] colPropietario = propietario.GetComponentsInChildren<Collider>();
         foreach (Collider col in colPropietario)
             Physics.IgnoreCollision(colProyectil, col);
 
-        Destroy(material, 6f);
+        Debug.Log("Proyectil del Guardian creado. Dirección: " + direccion.normalized);
+
+        Destroy(material, 9f);
     }
 
     private void Update()
