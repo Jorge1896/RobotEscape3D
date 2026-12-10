@@ -30,7 +30,10 @@ public class BossProjectile : MonoBehaviour
         rb.useGravity = false;
         rb.mass = .15f;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rb.isKinematic = false;
+        rb.detectCollisions = true;
         rb.linearVelocity = direccion.normalized * velocidad;
+        rb.WakeUp();
 
         BossProjectile comportamiento = proyectil.AddComponent<BossProjectile>();
         comportamiento.danio = danio;
