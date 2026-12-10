@@ -68,8 +68,25 @@ public class BossProjectile : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (impacto) return;
-        PlayerHealth jugador = collision.collider.GetComponentInParent<PlayerHealth>();
+        ResolverImpacto(collision.collider);
+    }
+
+    // Algunos elementos del escenario pueden utilizar colliders configurados como Trigger.
+    private void OnTriggerEnter(Collider otro)
+    {
+        ResolverImpacto(otro);
+    }
+
+    private void ResolverImpacto(Collider otro)
+    {
+        if (impacto || otro == null) return;
+
+        // No debe dañarse a sí mismo ni desaparecer al rozar otro proyectil del abanico.
+        if (otro.GetComponentInParent<BossController>() != null ||
+            otro.GetComponentInParent<BossProjectile>() != null)
+            return;
+
+        PlayerHealth jugador = otro.GetComponentInParent<PlayerHealth>();
         if (jugador != null)
         {
             impacto = true;
@@ -78,10 +95,8 @@ public class BossProjectile : MonoBehaviour
             return;
         }
 
-        if (!collision.collider.isTrigger && !collision.collider.GetComponentInParent<BossController>())
-        {
-            impacto = true;
-            Destroy(gameObject);
-        }
+        // Cualquier otro collider pertenece al escenario: pared, suelo u obstáculo.
+        impacto = true;
+        Destroy(gameObject);
     }
 }
