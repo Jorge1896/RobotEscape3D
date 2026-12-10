@@ -8,12 +8,22 @@ public class BossController : MonoBehaviour
     public int vida = 600;
     public float velocidad = 2.2f;
     public int danioContacto = 25;
+
+    [Header("Ataque en abanico")]
+    public int cantidadProyectiles = 5;
+    public float anguloAbanico = 64f;
+    public float velocidadProyectil = 10.5f;
+    public int danioProyectil = 12;
+    public float intervaloDisparo = 2.8f;
+    public float alcanceDisparo = 19f;
+
     public bool Derrotado { get; private set; }
 
     private Transform objetivo;
     private GameManager juego;
     private Rigidbody rb;
     private float proximoDanio;
+    private float proximoDisparo;
     private Material materialBlindaje;
     private Material materialNucleo;
 
@@ -79,6 +89,41 @@ public class BossController : MonoBehaviour
         Collider col = pieza.GetComponent<Collider>();
         if (col != null) Destroy(col);
         pieza.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private void Update()
+    {
+        if (Derrotado || objetivo == null || (juego != null && !juego.EnJuego)) return;
+
+        Vector3 haciaJugador = objetivo.position - transform.position;
+        haciaJugador.y = 0f;
+        if (haciaJugador.sqrMagnitude <= alcanceDisparo * alcanceDisparo && Time.time >= proximoDisparo)
+        {
+            DispararAbanico(haciaJugador);
+            proximoDisparo = Time.time + intervaloDisparo;
+        }
+    }
+
+    private void DispararAbanico(Vector3 direccionBase)
+    {
+        if (direccionBase.sqrMagnitude < .01f) return;
+
+        direccionBase.Normalize();
+        transform.rotation = Quaternion.LookRotation(direccionBase);
+        Vector3 origen = transform.position + Vector3.up * 1.55f + direccionBase * 1.05f;
+        int cantidad = Mathf.Max(1, cantidadProyectiles);
+        float anguloInicial = -anguloAbanico * .5f;
+        float paso = cantidad > 1 ? anguloAbanico / (cantidad - 1) : 0f;
+
+        for (int i = 0; i < cantidad; i++)
+        {
+            float angulo = anguloInicial + paso * i;
+            Vector3 direccion = Quaternion.Euler(0f, angulo, 0f) * direccionBase;
+            BossProjectile.Crear(origen, direccion, velocidadProyectil, danioProyectil, gameObject);
+        }
+
+        if (Camera.main != null)
+            GameManager.instancia?.Sonido(190f, .18f);
     }
 
     private void FixedUpdate()
