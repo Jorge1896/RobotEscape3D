@@ -4,7 +4,7 @@ using System.Collections;
 
 public class RaycastWeapon : MonoBehaviour
 {
-    [Header("Disparo")]
+    [Header("Disparo laser")]
     public float distanciaMaxima = 30f;
     public int danio = 25;
     public float recarga = .3f;
@@ -12,14 +12,28 @@ public class RaycastWeapon : MonoBehaviour
     public LineRenderer laser;
     private float proximoDisparo;
 
+    [Header("Granada")]
+    public int danioGranada = 100;
+    public float radioGranada = 4.5f;
+    public float recargaGranada = 3f;
+    public float tiempoDetonacionGranada = 1.25f;
+    private float proximaGranada;
+
     private void Update()
     {
         if (Time.timeScale == 0f || (GameManager.instancia != null && !GameManager.instancia.EnJuego)) return;
         Mouse mouse = Mouse.current;
         Camera camara = Camera.main;
-        if (mouse == null || camara == null || !mouse.leftButton.wasPressedThisFrame || Time.time < proximoDisparo) return;
+        if (mouse == null || camara == null) return;
+
         PlayerHealth salud = GetComponent<PlayerHealth>();
         if (salud != null && salud.vida <= 0) return;
+
+        if (mouse.rightButton.wasPressedThisFrame && Time.time >= proximaGranada)
+            LanzarGranada(mouse, camara);
+
+        if (!mouse.leftButton.wasPressedThisFrame || Time.time < proximoDisparo) return;
+
         Vector3 origen = transform.position + Vector3.up * 1.1f;
         Ray puntero = camara.ScreenPointToRay(mouse.position.ReadValue());
         Plane plano = new Plane(Vector3.up, origen);
@@ -53,6 +67,26 @@ public class RaycastWeapon : MonoBehaviour
             StartCoroutine(MostrarLaser());
         }
     }
+
+    private void LanzarGranada(Mouse mouse, Camera camara)
+    {
+        Vector3 origen = transform.position + Vector3.up * .85f;
+        Ray puntero = camara.ScreenPointToRay(mouse.position.ReadValue());
+        Plane plano = new Plane(Vector3.up, new Vector3(0f, transform.position.y, 0f));
+        if (!plano.Raycast(puntero, out float distancia)) return;
+
+        Vector3 objetivo = puntero.GetPoint(distancia);
+        objetivo.y = transform.position.y + .15f;
+        Vector3 horizontal = objetivo - transform.position;
+        horizontal.y = 0f;
+        if (horizontal.sqrMagnitude < .5f) return;
+
+        GrenadeProjectile.Lanzar(origen, objetivo, danioGranada, radioGranada, tiempoDetonacionGranada);
+        proximaGranada = Time.time + Mathf.Max(1f, recargaGranada);
+        GameManager.instancia?.Sonido(260f, .2f);
+        camara.GetComponent<CameraController>()?.Sacudir(.07f, .12f);
+    }
+
     private IEnumerator MostrarLaser()
     {
         laser.enabled = true;
