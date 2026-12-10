@@ -12,10 +12,10 @@ public class BossController : MonoBehaviour
     [Header("Ataque en abanico")]
     public int cantidadProyectiles = 5;
     public float anguloAbanico = 64f;
-    public float velocidadProyectil = 10.5f;
+    public float velocidadProyectil = 16f;
     public int danioProyectil = 12;
     public float intervaloDisparo = 2.8f;
-    public float alcanceDisparo = 19f;
+    public float alcanceDisparo = 35f;
 
     public bool Derrotado { get; private set; }
 
